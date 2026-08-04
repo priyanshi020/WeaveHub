@@ -87,13 +87,13 @@ export function createApp() {
 
   /* Single-service deployment: serve the built SPA and let the client router
      own every non-API path. Skipped entirely in development. */
-  const clientDist = path.resolve(__dirname, '../../client/dist');
-  if (env.isProd) {
-    app.use(express.static(clientDist, { maxAge: '1d' }));
-    app.get(/^\/(?!api|uploads).*/, (_req, res) =>
-      res.sendFile(path.join(clientDist, 'index.html'))
-    );
-  }
+  // const clientDist = path.resolve(__dirname, '../../client/dist');
+  // if (env.isProd) {
+  //   app.use(express.static(clientDist, { maxAge: '1d' }));
+  //   app.get(/^\/(?!api|uploads).*/, (_req, res) =>
+  //     res.sendFile(path.join(clientDist, 'index.html'))
+  //   );
+  // }
 
   app.use(notFound);
   app.use(errorHandler);
