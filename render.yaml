@@ -1,0 +1,57 @@
+# Render blueprint — deploys the API and the built SPA as one web service.
+#
+# The Express app serves client/dist in production and hands every non-API path
+# to the client router, so there is nothing to configure for routing or CORS.
+#
+# Secrets are marked sync:false, which makes Render prompt for them at deploy
+# time rather than storing them in this file.
+
+services:
+  - type: web
+    name: weavehub
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # Render terminates TLS at its proxy; the app needs to trust it so that
+      # secure cookies and rate limiting see the real client protocol and IP.
+      - key: TRUST_PROXY
+        value: "true"
+
+      # MongoDB Atlas connection string. Paste it into the Render dashboard.
+      - key: MONGODB_URI
+        sync: false
+
+      # Generate with: openssl rand -hex 32   (two different values)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 30d
+
+      # Same-origin deployment, so this is the service's own URL. Update it to
+      # your real Render URL after the first deploy.
+      - key: CLIENT_URL
+        sync: false
+
+      # The assistant runs on its built-in local writer with no key. Add a
+      # Hugging Face token to upgrade the phrasing stage.
+      - key: AI_PROVIDER
+        value: auto
+      - key: HUGGINGFACE_API_KEY
+        sync: false
+      - key: HUGGINGFACE_MODEL
+        value: meta-llama/Llama-3.1-8B-Instruct
+      - key: AI_TIMEOUT_MS
+        value: "20000"

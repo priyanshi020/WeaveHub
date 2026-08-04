@@ -1,0 +1,25 @@
+{
+  "name": "weavehub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WeaveHub — B2B Textile Marketplace (single-service deployment root)",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "//": "----- deployment -----",
+    "build": "npm --prefix client ci && npm --prefix client run build && npm --prefix server ci --omit=dev",
+    "start": "npm --prefix server start",
+
+    "//dev": "----- local development (two terminals) -----",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+
+    "//data": "----- database -----",
+    "seed": "npm --prefix server run seed",
+    "seed:fresh": "npm --prefix server run seed:fresh",
+
+    "//setup": "----- first-time local setup -----",
+    "setup": "npm --prefix server install && npm --prefix client install"
+  }
+}

@@ -9,16 +9,26 @@ Built with the MERN stack: **MongoDB · Express · React · Node**.
 
 ---
 
+- **[DEPLOYMENT.md](DEPLOYMENT.md)** — step-by-step guide to putting this live for free
+- **[VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)** — demo walkthrough script and recording notes
+
+---
+
 ## Quick start
 
 Requires Node 18+ and a running MongoDB (local `mongod` on 27017, or a MongoDB Atlas URI).
 
 ```bash
-cd server && npm install && cp .env.example .env && npm run seed:fresh && npm run dev
+npm run setup                      # installs both workspaces
+cp server/.env.example server/.env
+npm run seed:fresh                 # 8 suppliers, 72 fabrics, 9 orders
 ```
 
+Then two terminals:
+
 ```bash
-cd client && npm install && npm run dev
+npm run dev:server                 # http://localhost:5000
+npm run dev:client                 # http://localhost:5173
 ```
 
 The API listens on `http://localhost:5000`, the app on `http://localhost:5173`. The client proxies
@@ -240,17 +250,22 @@ account; the assistant works signed out and personalises once signed in.
 
 ## Deployment
 
-`npm run build` in `client/` emits `client/dist`. With `NODE_ENV=production` the Express app serves
-that build and hands every non-API path to the client router, so the whole thing runs as one service.
+The app deploys as **one service** — with `NODE_ENV=production` the Express app serves the built SPA
+and hands every non-API path to the client router, so there is no separate frontend host, no CORS
+configuration and no cookie-domain problem.
 
 ```bash
-cd client && npm run build
-cd ../server && NODE_ENV=production npm start
+npm run build      # installs both workspaces and builds client/dist
+npm start          # serves API + SPA on one port
 ```
 
-Set `MONGODB_URI`, `JWT_SECRET` and `JWT_REFRESH_SECRET` to real values before any deployment. Product
-images are written to local disk by Multer; swapping in S3 or Cloudinary means changing the storage
-engine only — the upload contract stays the same.
+`render.yaml` in the repo root is a ready Render blueprint. See **[DEPLOYMENT.md](DEPLOYMENT.md)** for
+the full walkthrough, including MongoDB Atlas setup and the free-tier cold-start workaround.
+
+Set `MONGODB_URI`, `JWT_SECRET` and `JWT_REFRESH_SECRET` to real values before any deployment, and
+`TRUST_PROXY=true` behind a TLS-terminating proxy so secure cookies and rate limiting see the real
+client. Product images are written to local disk by Multer; swapping in S3 or Cloudinary means
+changing the storage engine only — the upload contract stays the same.
 
 ---
 
